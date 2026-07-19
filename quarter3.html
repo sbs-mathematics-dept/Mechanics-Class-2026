@@ -123,10 +123,13 @@
   .totrow .tt{font-size:1.5rem;font-weight:900}
   footer{color:var(--muted);font-size:.75rem;text-align:center;padding:14px}
   @media print{header,nav.tabs,.controls,.btn,.toolbar{display:none!important}.panel{display:block!important}body{background:#fff;color:#000}}
+  .homebtn{display:inline-flex;align-items:center;gap:6px;background:var(--teal);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;padding:9px 16px;border-radius:11px;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:.15s;white-space:nowrap}
+  .homebtn:hover{background:var(--teal-d);transform:translateX(-2px)}
 </style>
 </head>
 <body>
 <header>
+  <a class="homebtn" href="index.html" title="Back to homepage">← Home</a>
   <div><h1>Mechanics 9709 · Paper 4 — <span style="color:var(--gold)">Quarter 3</span></h1>
   <div class="s">Chapters 6–9 · End-of-chapter review exercises 6, 7, 8 &amp; 9 · flipped-classroom tool</div></div>
   <div class="spacer"></div>
