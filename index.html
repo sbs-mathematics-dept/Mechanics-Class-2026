@@ -155,7 +155,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbwpwwG1_bOpIeQBZ15a7SqI
 const CLASS_ID = "mech9709-p4";
 /* ====================================================== */
 
-let roster=(shared.names&&shared.names.length)||16;
+let roster=(shared.names&&shared.names.length)||12;
 function presented(id){return (shared.presented&&shared.presented[id]&&shared.presented[id].length)||0;}
 
 function statusPill(done,total){
@@ -219,7 +219,7 @@ if(API_URL){
     if(r && r.ok && r.state && r.state.names && r.state.names.length){
       shared = r.state;
       try{ localStorage.setItem("mech9709_shared_v1", JSON.stringify(shared)); }catch(e){}
-      roster = (shared.names && shared.names.length) || 16;
+      roster = (shared.names && shared.names.length) || 12;
       build();
     }
   }).catch(()=>{});

@@ -220,7 +220,7 @@
     <h2 class="sec">Setup</h2>
     <p class="hint">Names and grades are shared with your other quarter files in this browser. Export a backup to move between computers.</p>
     <div class="grid2">
-      <div class="card"><h3>Student names (16)</h3><div class="roster" id="roster"></div><p class="note">Updates the wheel and gradebook instantly.</p></div>
+      <div class="card"><h3>Student names (<span id="rosterCount">12</span>)</h3><div class="roster" id="roster"></div><p class="note">Updates the wheel and gradebook instantly.</p></div>
       <div>
         <div class="card"><h3>Save / restore</h3>
           <div class="filerow">
@@ -240,7 +240,7 @@
             <li>Spin → student presents &amp; explains the question.</li>
             <li><b>Reveal answer</b> then <b>Reveal full solution</b> (the exact textbook working).</li>
             <li><b>Mark presented</b> to remove them from the wheel; <b>Score presenter</b> to grade.</li>
-            <li>Repeat until all 16 have presented once.</li>
+            <li>Repeat until everyone has presented once.</li>
           </ul>
         </div>
       </div>
@@ -278,7 +278,7 @@ const LEVELS=[{lab:"Excellent",pts:20},{lab:"Proficient",pts:15},{lab:"Developin
 /* ============ SHARED STATE ============ */
 const THIS_Q=3;
 const LS="mech9709_shared_v1";
-const DEF=Array.from({length:16},(_,i)=>"Student "+(i+1));
+const DEF=Array.from({length:12},(_,i)=>"Student "+(i+1));
 let st=load()||{names:[...DEF],scores:{},presented:{1:[],2:[],3:[]},bands:{As:90,A:80,B:70,C:60,D:50,E:40}};
 if(!st.presented)st.presented={1:[],2:[],3:[]};
 if(!st.bands)st.bands={As:90,A:80,B:70,C:60,D:50,E:40};
@@ -527,9 +527,23 @@ function renderRubric(){const t=$('#rt');let h=`<thead><tr><th>Criterion (20)</t
 
 /* ============ setup ============ */
 function renderSetup(){const r=$('#roster');r.innerHTML='';
+ const cnt=document.getElementById('rosterCount');if(cnt)cnt.textContent=st.names.length;
  st.names.forEach((n,i)=>{const w=document.createElement('div');w.className='r';w.innerHTML=`<span>${i+1}</span>`;
   const inp=document.createElement('input');inp.value=n;inp.oninput=()=>{st.names[i]=inp.value||("Student "+(i+1));save();drawWheel();updProg();renderGrades();};
-  w.appendChild(inp);r.appendChild(w);});}
+  w.appendChild(inp);r.appendChild(w);});
+ const prev=document.getElementById('rosterBar');if(prev)prev.remove();
+ const bar=document.createElement('div');bar.className='filerow';bar.id='rosterBar';
+ bar.innerHTML='<button class="btn ghost sm" id="addStudent">+ Add student</button>'
+             + '<button class="btn ghost sm" id="dropStudent">\u2212 Remove last</button>';
+ r.parentNode.insertBefore(bar,r.nextSibling);
+ document.getElementById('addStudent').onclick=()=>{st.names.push("Student "+(st.names.length+1));save();renderAll();};
+ document.getElementById('dropStudent').onclick=()=>{
+  if(st.names.length<=1)return;
+  const gone=st.names[st.names.length-1];
+  if(!confirm('Remove '+gone+' from the class? Their scores go too.'))return;
+  st.names.pop();delete st.scores[gone];
+  [1,2,3].forEach(q=>{st.presented[q]=(st.presented[q]||[]).filter(n=>n!==gone);});
+  save();renderAll();};}
 $('#exportJson').onclick=()=>dl(JSON.stringify(st,null,2),"mechanics_backup.json","application/json");
 $('#importBtn').onclick=()=>$('#importFile').click();
 $('#importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d.names){alert("Not a backup file.");return;}st=Object.assign(st,d);if(!st.presented)st.presented={1:[],2:[],3:[]};save();renderAll();alert("Backup restored.");}catch(x){alert("Could not read file.");}};rd.readAsText(f);};
